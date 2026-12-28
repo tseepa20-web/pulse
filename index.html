@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ПУЛЬС" />
+  <meta name="description" content="ПУЛЬС — контрастный ежедневный планировщик с индивидуальными уведомлениями, виброоткликом и ИИ-ассистентом." />
+  <title>ПУЛЬС — Умные напоминания</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23000000'/%3E%3Crect x='6' y='6' width='116' height='116' rx='24' fill='none' stroke='%23FF2E2E' stroke-width='6'/%3E%3Cpath d='M18 68h22l11-28 16 52 13-34 8 10h22' fill='none' stroke='%23FF2E2E' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23000000'/%3E%3Cpath d='M24 94h30l16-40 22 72 18-48 12 16h34' fill='none' stroke='%23FF2E2E' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #121212;
+      --surface-2: #1A1A1A;
+      --surface-3: #222222;
+      --border: #2A2A2A;
+      --text: #FFFFFF;
+      --text-muted: #9E9E9E;
+      --accent: #FF2E2E;
+      --accent-hover: #FF4747;
+      --accent-soft: rgba(255, 46, 46, 0.16);
+      --success: #10B981;
+      --warning: #F59E0B;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.4;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px calc(92px + var(--safe-bottom));
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 8px 0 10px;
+      border-bottom: 1px solid #1C1C1C;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      margin: 0;
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .icon-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 10px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #FFFFFF;
+    }
+
+    .icon-btn.ai-btn {
+      border-color: rgba(255, 46, 46, 0.55);
+      background: linear-gradient(135deg, rgba(255, 46, 46, 0.22), rgba(255, 46, 46, 0.06));
+    }
+
+    /* Smart AI Input */
+    .smart-bar {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      margin-bottom: 14px;
+      transition: border-color 0.2s ease;
+    }
+
+    .smart-bar:focus-within {
+      border-color: var(--accent);
+    }
+
+    .smart-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .smart-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      color: var(--text);
+      padding: 6px 4px;
+      min-width: 0;
+    }
+
+    .smart-input::placeholder {
+      color: #777;
+    }
+
+    .mic-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .mic-btn.recording {
+      background: var(--accent);
+      border-color: var(--accent);
+      animation: pulseRec 1s infinite;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 46, 46, 0.65); }
+      50% { box-shadow: 0 0 0 10px rgba(255, 46, 46, 0); }
+    }
+
+    .smart-send {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #FFF;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .smart-send:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .smart-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Categories Strip */
+    .cat-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .cat-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .cat-pill.active {
+      background: var(--text);
+      color: #000000;
+      border-color: var(--text);
+    }
+
+    .cat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .cat-add {
+      border-style: dashed;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Search & Filters */
+    .controls-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-wrap {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 34px 0 34px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      color: var(--text-muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      display: none;
+      place-items: center;
+      font-size: 14px;
+    }
+
+    .search-clear.visible {
+      display: grid;
+    }
+
+    .sort-select {
+      height: 38px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .status-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .status-row::-webkit-scrollbar { display: none; }
+
+    .status-pill {
+      padding: 6px 11px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .status-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .status-count {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-size: 11px;
+    }
+
+    .filter-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .text-btn {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .text-btn.muted {
+      color: var(--text-muted);
+    }
+
+    /* Task List */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 13px;
+      transition: transform 0.15s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .task-card.overdue {
+      border-color: rgba(255, 46, 46, 0.65);
+      background: linear-gradient(180deg, rgba(255, 46, 46, 0.08), var(--surface));
+    }
+
+    .task-card.done {
+      opacity: 0.56;
+    }
+
+    .task-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .check-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid #555;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-size: 14px;
+      font-weight: 900;
+      transition: all 0.15s ease;
+    }
+
+    .task-card.done .check-btn {
+      background: var(--success);
+      border-color: var(--success);
+      color: #000;
+    }
+
+    .task-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      word-break: break-word;
+    }
+
+    .task-card.done .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+
+    .badge.overdue {
+      background: rgba(255, 46, 46, 0.2);
+      border-color: var(--accent);
+      color: #FF8A8A;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .mini-btn:active {
+      transform: scale(0.92);
+    }
+
+    .mini-btn.danger:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Subtasks */
+    .subtasks {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #2A2A2A;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .subtask-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #DDD;
+      cursor: pointer;
+    }
+
+    .subtask-item input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .subtask-item.done span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      color: var(--text);
+      margin: 10px 0 6px;
+      font-size: 17px;
+    }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(18px + var(--safe-bottom));
+      height: 58px;
+      padding: 0 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: 0 8px 28px rgba(255, 46, 46, 0.45);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 30;
+      transition: transform 0.15s ease;
+    }
+
+    .fab:active {
+      transform: scale(0.95);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #111111;
+      border: 1.5px solid #2D2D2D;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .row-inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      height: 36px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    /* Popup Notifications */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      15%, 45%, 75% { transform: translateX(-6px); }
+      30%, 60%, 90% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: shake 0.55s ease-in-out 2;
+    }
+
+    .banner-popup {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 520px;
+      background: #141414;
+      border: 2px solid var(--accent);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 16px 48px rgba(255, 46, 46, 0.35);
+      z-index: 300;
+      display: none;
+    }
+
+    .banner-popup.show {
+      display: block;
+    }
+
+    .fullscreen-popup {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(255, 46, 46, 0.35), #000000 68%);
+      z-index: 350;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .fullscreen-popup.show {
+      display: flex;
+    }
+
+    .fs-card {
+      width: 100%;
+      max-width: 440px;
+      background: #111111;
+      border: 2px solid var(--accent);
+      border-radius: 24px;
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(255, 46, 46, 0.4);
+    }
+
+    .fs-bell {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+    }
+
+    .popup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* AI Chat */
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 46vh;
+      overflow-y: auto;
+      padding: 6px 2px;
+      margin-bottom: 12px;
+    }
+
+    .chat-msg {
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 14px;
+      max-width: 88%;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .chat-msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #FFF;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-msg.ai {
+      align-self: flex-start;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #DDD;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #FFFFFF;
+      color: #000000;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 400;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .plan-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    .cat-list-manage {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .cat-manage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF2E2E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="2 13 6 13 9 5 13 19 16 11 18 13 22 13"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">ПУЛЬС</h1>
+          <div class="brand-sub" id="todayLabel">Задачи и уведомления</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn ai-btn" id="btnDayPlan" title="ИИ План дня">✨ План</button>
+        <button class="icon-btn ai-btn" id="btnAiChat" title="ИИ Чат">🤖 Чат</button>
+        <button class="icon-btn" id="btnVibeToggle" title="Виброотклик">📳</button>
+        <button class="icon-btn" id="btnSettings" title="Настройки">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Smart AI Input -->
+    <section class="smart-bar">
+      <div class="smart-row">
+        <input
+          type="text"
+          id="smartInput"
+          class="smart-input"
+          placeholder="✨ Напр.: Завтра в 10:00 забрать заказ, сирена..."
+          autocomplete="off"
+        />
+        <button class="mic-btn" id="btnMic" title="Голосовой ввод (ru-RU)">🎙️</button>
+        <button class="smart-send" id="btnSmartSend">ИИ +</button>
+      </div>
+      <div class="smart-hint">
+        <span>Умный ввод понимает дату, время, категорию и сигнал</span>
+        <span id="aiKeyBadge" style="color:#FF6B6B; cursor:pointer;">Ключ ИИ не задан</span>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <nav class="cat-strip" id="catStrip"></nav>
+
+    <!-- Search, Status Filters & Sorting -->
+    <section class="controls-box">
+      <div class="search-row">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" class="search-input" placeholder="Поиск задач..." />
+          <button class="search-clear" id="btnSearchClear" title="Очистить">✕</button>
+        </div>
+        <select id="sortSelect" class="sort-select" aria-label="Сортировка">
+          <option value="time">По времени</option>
+          <option value="newest">Новые</option>
+          <option value="category">Категория</option>
+        </select>
+      </div>
+
+      <div class="status-row" id="statusRow"></div>
+
+      <div class="filter-footer">
+        <button class="text-btn muted" id="btnResetFilters" style="display:none;">↺ Сбросить фильтры</button>
+        <button class="text-btn" id="btnClearDone" style="display:none;">🗑 Очистить выполненные</button>
+      </div>
+    </section>
+
+    <!-- Task List -->
+    <main class="task-list" id="taskList"></main>
+  </div>
+
+  <!-- FAB -->
+  <button class="fab" id="btnNewTask">＋ Задача</button>
+
+  <!-- Banner Notification -->
+  <div class="banner-popup" id="bannerPopup" role="alert">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+      <div>
+        <div style="font-size:11px; font-weight:800; color:#FF2E2E; letter-spacing:0.08em; text-transform:uppercase;" id="bannerCat">НАПОМИНАНИЕ</div>
+        <div style="font-size:17px; font-weight:800; margin-top:3px;" id="bannerTitle"></div>
+        <div style="font-size:12px; color:#AAA; margin-top:2px;" id="bannerTime"></div>
+      </div>
+      <button class="close-btn" id="bannerClose">✕</button>
+    </div>
+    <div class="popup-actions">
+      <button class="btn-secondary" id="bannerSnooze">⏰ Отложить</button>
+      <button class="btn-primary" style="height:42px;" id="bannerDone">✓ Готово</button>
+    </div>
+  </div>
+
+  <!-- Fullscreen Notification -->
+  <div class="fullscreen-popup" id="fsPopup" role="alertdialog" aria-modal="true">
+    <div class="fs-card" id="fsCard">
+      <div class="fs-bell">🔔</div>
+      <div style="font-size:12px; font-weight:800; color:#FF2E2E; letter-spacing:0.1em; text-transform:uppercase;" id="fsCat">СРОЧНОЕ НАПОМИНАНИЕ</div>
+      <h2 style="font-size:24px; font-weight:900; margin:10px 0 6px;" id="fsTitle"></h2>
+      <div style="font-size:14px; color:#AAA;" id="fsTime"></div>
+      <div class="popup-actions" style="margin-top:24px;">
+        <button class="btn-secondary" id="fsSnooze">⏰ Отложить</button>
+        <button class="btn-primary" style="height:44px;" id="fsDone">✓ Выполнено</button>
+      </div>
+      <button class="text-btn muted" id="fsDismiss" style="margin-top:12px;">Закрыть окно</button>
+    </div>
+  </div>
+
+  <!-- Task Modal -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="taskModalTitle">Новая задача</h2>
+        <button class="close-btn" data-close="taskModal">✕</button>
+      </div>
+      <form id="taskForm">
+        <input type="hidden" id="taskId" />
+        <div class="field">
+          <label for="taskTitleInput">Что нужно сделать</label>
+          <input type="text" id="taskTitleInput" class="input" placeholder="Например: Позвонить клиенту" required />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="taskDateInput">Дата</label>
+            <input type="date" id="taskDateInput" class="input" required />
+          </div>
+          <div class="field">
+            <label for="taskTimeInput">Время</label>
+            <input type="time" id="taskTimeInput" class="input" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="taskCatInput">Категория</label>
+          <select id="taskCatInput" class="select"></select>
+        </div>
+
+        <div class="field">
+          <label>Настройки уведомления</label>
+          <div class="seg-control">
+            <button type="button" class="seg-btn active" id="modeCatBtn">По категории</button>
+            <button type="button" class="seg-btn" id="modeCustomBtn">Свои настройки</button>
+          </div>
+        </div>
+
+        <div id="customNotifyBox" style="display:none; background:#171717; border:1px solid #2A2A2A; border-radius:12px; padding:12px; margin-bottom:12px;">
+          <div class="field">
+            <label for="taskSoundInput">Звуковой сигнал</label>
+            <div class="row-inline">
+              <select id="taskSoundInput" class="select"></select>
+              <button type="button" class="btn-secondary" id="btnTestTaskSound" title="Прослушать">▶</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="taskVibeInput">Виброотклик</label>
+            <div class="row-inline">
+              <select id="taskVibeInput" class="select"></select>
+              <button type="button" class="btn-secondary" id="btnTestTaskVibe" title="Тест вибрации">📳</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field" style="margin-bottom:0;">
+              <label for="taskPopupInput">Тип окна</label>
+              <select id="taskPopupInput" class="select">
+                <option value="banner">Баннер сверху</option>
+                <option value="fullscreen">Полный экран</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="taskSnoozeInput">Отложить на</label>
+              <select id="taskSnoozeInput" class="select">
+                <option value="5">5 мин</option>
+                <option value="10" selected>10 мин</option>
+                <option value="15">15 мин</option>
+                <option value="30">30 мин</option>
+                <option value="60">60 мин</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Сохранить задачу</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category Modal -->
+  <div class="modal-backdrop" id="catModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title">Категории</h2>
+        <button class="close-btn" data-close="catModal">✕</button>
+      </div>
+
+      <form id="catForm">
+        <div class="grid-2">
+          <div class="field">
+            <label for="catNameInput">Название</label>
+            <input type="text" id="catNameInput" class="input" placeholder="Например: Спорт" required />
+          </div>
+          <div class="field">
+            <label for="catIconInput">Иконка (эмодзи)</label>
+            <input type="text" id="catIconInput" class="input" value="🔥" maxlength="4" required />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="catColorInput">Цвет акцента</label>
+            <input type="color" id="catColorInput" class="input" value="#FF2E2E" style="height:44px; padding:4px;" />
+          </div>
+          <div class="field">
+            <label for="catPopupInput">Окно по умолчанию</label>
+            <select id="catPopupInput" class="select">
+              <option value="banner">Баннер сверху</option>
+              <option value="fullscreen">Полный экран</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="catSoundInput">Звук по умолчанию</label>
+          <div class="row-inline">
+            <select id="catSoundInput" class="select"></select>
+            <button type="button" class="btn-secondary" id="btnTestCatSound">▶</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="catVibeInput">Вибрация по умолчанию</label>
+          <div class="row-inline">
+            <select id="catVibeInput" class="select"></select>
+            <button type="button" class="btn-secondary" id="btnTestCatVibe">📳</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">＋ Добавить категорию</button>
+      </form>
+
+      <div class="cat-list-manage" id="catManageList"></div>
+    </div>
+  </div>
+
+  <!-- AI Day Plan Modal -->
+  <div class="modal-backdrop" id="planModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title">✨ ИИ План дня</h2>
+        <button class="close-btn" data-close="planModal">✕</button>
+      </div>
+      <div id="planContent" class="plan-box">Нажмите «Обновить план», чтобы ИИ проанализировал ваши задачи.</div>
+      <div style="margin-top:12px;">
+        <button class="btn-primary" id="btnRefreshPlan">🔄 Сформировать план</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Chat Modal -->
+  <div class="modal-backdrop" id="chatModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title">🤖 ИИ-ассистент ПУЛЬС</h2>
+        <button class="close-btn" data-close="chatModal">✕</button>
+      </div>
+
+      <div class="chip-row">
+        <button class="chip" data-chip="Что у меня горит сегодня?">🔥 Что горит?</button>
+        <button class="chip" data-chip="Перенеси все просроченные задачи на завтра на 09:00">📅 Просроченные на завтра</button>
+        <button class="chip" data-chip="Добавь задачу проверить почту сегодня в 18:00">➕ Добавить задачу</button>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-msg ai">Привет! Я управляю вашим списком задач. Можете спросить, что горит, попросить добавить дела, закрыть или перенести просроченные.</div>
+      </div>
+
+      <form id="chatForm" class="row-inline">
+        <input type="text" id="chatInput" class="input" placeholder="Напишите команду..." autocomplete="off" required />
+        <button type="submit" class="smart-send" id="btnChatSend" style="height:44px;">➤</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title">⚙️ Настройки</h2>
+        <button class="close-btn" data-close="settingsModal">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="apiKeyInput">Gemini API Key (для ИИ-функций)</label>
+        <div class="row-inline">
+          <input type="password" id="apiKeyInput" class="input" placeholder="AIzaSy..." autocomplete="off" />
+          <button type="button" class="btn-secondary" id="btnToggleKey">👁</button>
+        </div>
+        <div style="font-size:12px; color:#9E9E9E; margin-top:6px;">
+          Ключ хранится только в вашем браузере (localStorage). Получить бесплатный ключ:
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#FF4747;">aistudio.google.com/apikey</a>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btnSaveKey" style="margin-bottom:14px;">Сохранить ключ</button>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label>Системные уведомления браузера</label>
+        <div class="row-inline" style="justify-content:space-between;">
+          <span id="notifStatusText" style="font-size:13px; color:#AAA;">Проверка...</span>
+          <button type="button" class="btn-secondary" id="btnRequestNotif">🔔 Включить</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label>Резервная копия данных (JSON)</label>
+        <div class="grid-2">
+          <button type="button" class="btn-secondary" id="btnExportJson">⬇ Экспорт JSON</button>
+          <label class="btn-secondary" style="cursor:pointer; margin:0;">
+            ⬆ Импорт JSON
+            <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      // ===== CONSTANTS =====
+      const STORAGE_KEYS = {
+        tasks: 'pulse_tasks_v3',
+        categories: 'pulse_categories_v3',
+        vibe: 'pulse_vibe_enabled_v3',
+        apiKey: 'pulse_gemini_api_key_v3'
+      };
+
+      const SOUNDS = [
+        { id: 'bell', name: 'Классический звонок' },
+        { id: 'pulse', name: 'Двойной импульс' },
+        { id: 'soft', name: 'Мягкий тон' },
+        { id: 'siren', name: 'Сирена' },
+        { id: 'crystal', name: 'Кристалл' }
+      ];
+
+      const VIBES = [
+        { id: 'short', name: 'Короткий', pattern: [120] },
+        { id: 'double', name: 'Двойной', pattern: [150, 80, 150] },
+        { id: 'pulse', name: 'Пульс', pattern: [100, 90, 100, 90, 220] },
+        { id: 'long', name: 'Длинный', pattern: [500] },
+        { id: 'sos', name: 'SOS', pattern: [100,60,100,60,100,150,300,60,300,60,300,150,100,60,100,60,100] },
+        { id: 'none', name: 'Без вибрации', pattern: [] }
+      ];
+
+      const DEFAULT_CATEGORIES = [
+        { id: 'work', name: 'Работа', icon: '💼', color: '#FF2E2E', sound: 'pulse', vibe: 'double', popup: 'fullscreen' },
+        { id: 'home', name: 'Дом', icon: '🏠', color: '#3B82F6', sound: 'soft', vibe: 'short', popup: 'banner' },
+        { id: 'shop', name: 'Закупки', icon: '🛒', color: '#10B981', sound: 'bell', vibe: 'pulse', popup: 'banner' },
+        { id: 'personal', name: 'Личное', icon: '⚡', color: '#F59E0B', sound: 'crystal', vibe: 'short', popup: 'banner' }
+      ];
+
+      // ===== STATE =====
+      let categories = loadJSON(STORAGE_KEYS.categories, DEFAULT_CATEGORIES);
+      let tasks = loadJSON(STORAGE_KEYS.tasks, []);
+      let vibeEnabled = localStorage.getItem(STORAGE_KEYS.vibe) !== 'false';
+      let apiKey = localStorage.getItem(STORAGE_KEYS.apiKey) || '';
+
+      let activeCategory = 'all';
+      let activeStatus = 'all'; // all | active | overdue | done
+      let searchQuery = '';
+      let sortBy = 'time';
+      let customNotifyMode = false;
+      let activePopupTaskId = null;
+      let audioCtx = null;
+
+      // Seed demo tasks on very first visit
+      if (!localStorage.getItem(STORAGE_KEYS.tasks)) {
+        const now = new Date();
+        const in1h = new Date(now.getTime() + 60 * 60 * 1000);
+        const in3h = new Date(now.getTime() + 3 * 60 * 60 * 1000);
+        tasks = [
+          {
+            id: uid(),
+            title: 'Проверить главные задачи на сегодня',
+            date: fmtDate(in1h),
+            time: fmtTime(in1h),
+            categoryId: 'work',
+            useCustom: false,
+            sound: 'pulse',
+            vibe: 'double',
+            popup: 'banner',
+            snooze: 10,
+            done: false,
+            notified: false,
+            subtasks: [
+              { id: uid(), text: 'Нажать 🔔 чтобы протестировать сигнал', done: false },
+              { id: uid(), text: 'Добавить ключ Gemini в ⚙️ для ИИ', done: false }
+            ],
+            createdAt: Date.now() - 2000
+          },
+          {
+            id: uid(),
+            title: 'Купить продукты на вечер',
+            date: fmtDate(in3h),
+            time: fmtTime(in3h),
+            categoryId: 'shop',
+            useCustom: false,
+            sound: 'bell',
+            vibe: 'pulse',
+            popup: 'banner',
+            snooze: 15,
+            done: false,
+            notified: false,
+            subtasks: [],
+            createdAt: Date.now() - 1000
+          }
+        ];
+        saveTasks();
+      }
+
+      // ===== HELPERS =====
+      function uid() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveTasks() {
+        localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasks));
+      }
+
+      function saveCategories() {
+        localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(categories));
+      }
+
+      function fmtDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function fmtTime(d) {
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function getTaskDateObj(task) {
+        if (!task.date || !task.time) return new Date();
+        return new Date(`${task.date}T${task.time}:00`);
+      }
+
+      function isOverdue(task) {
+        return !task.done && getTaskDateObj(task).getTime() < Date.now();
+      }
+
+      function getCategory(id) {
+        return categories.find(c => c.id === id) || categories[0] || DEFAULT_CATEGORIES[0];
+      }
+
+      function getEffectiveNotify(task) {
+        const cat = getCategory(task.categoryId);
+        if (task.useCustom) {
+          return {
+            sound: task.sound || cat.sound,
+            vibe: task.vibe || cat.vibe,
+            popup: task.popup || cat.popup,
+            snooze: Number(task.snooze || 10)
+          };
+        }
+        return {
+          sound: cat.sound || 'bell',
+          vibe: cat.vibe || 'short',
+          popup: cat.popup || 'banner',
+          snooze: Number(task.snooze || 10)
+        };
+      }
+
+      function formatDisplayDate(dateStr, timeStr) {
+        const today = fmtDate(new Date());
+        const tomorrow = fmtDate(new Date(Date.now() + 86400000));
+        if (dateStr === today) return `Сегодня, ${timeStr}`;
+        if (dateStr === tomorrow) return `Завтра, ${timeStr}`;
+        const [y, m, d] = dateStr.split('-');
+        return `${d}.${m}.${y}, ${timeStr}`;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+      }
+
+      // ===== HAPTICS & VIBRATION =====
+      function hapticTap() {
+        if (vibeEnabled && navigator.vibrate) {
+          try { navigator.vibrate(20); } catch {}
+        }
+      }
+
+      function playVibration(vibeId) {
+        if (!vibeEnabled || !navigator.vibrate) return;
+        const v = VIBES.find(x => x.id === vibeId);
+        if (v && v.pattern.length) {
+          try { navigator.vibrate(v.pattern); } catch {}
+        }
+      }
+
+      function stopVibration() {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(0); } catch {}
+        }
+      }
+
+      // ===== WEB AUDIO SYNTHESIZER =====
+      function getAudioCtx() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playSound(soundId) {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const tone = (freq, start, dur, type = 'sine', vol = 0.25) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + dur + 0.02);
+        };
+
+        if (soundId === 'bell') {
+          tone(880, now, 0.35, 'sine', 0.28);
+          tone(1320, now + 0.14, 0.45, 'triangle', 0.22);
+        } else if (soundId === 'pulse') {
+          tone(620, now, 0.14, 'square', 0.16);
+          tone(840, now + 0.18, 0.16, 'square', 0.18);
+          tone(620, now + 0.42, 0.14, 'square', 0.16);
+          tone(840, now + 0.60, 0.22, 'square', 0.18);
+        } else if (soundId === 'soft') {
+          tone(523.25, now, 0.4, 'sine', 0.2);
+          tone(659.25, now + 0.22, 0.5, 'sine', 0.18);
+        } else if (soundId === 'siren') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.linearRampToValueAtTime(1040, now + 0.3);
+          osc.frequency.linearRampToValueAtTime(520, now + 0.6);
+          osc.frequency.linearRampToValueAtTime(1040, now + 0.9);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 1.02);
+        } else if (soundId === 'crystal') {
+          [1046.5, 1318.5, 1568, 2093].forEach((f, i) => {
+            tone(f, now + i * 0.09, 0.35, 'sine', 0.16);
+          });
+        }
+      }
+
+      // ===== POPUP NOTIFICATIONS =====
+      function triggerNotification(task, isTest = false) {
+        const cfg = getEffectiveNotify(task);
+        const cat = getCategory(task.categoryId);
+        activePopupTaskId = task.id;
+
+        playSound(cfg.sound);
+        playVibration(cfg.vibe);
+
+        if (!isTest && 'Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification(`${cat.icon} ${task.title}`, {
+              body: `${cat.name} • ${formatDisplayDate(task.date, task.time)}`
+            });
+          } catch {}
+        }
+
+        const timeLabel = formatDisplayDate(task.date, task.time);
+        const snoozeLabel = `⏰ +${cfg.snooze} мин`;
+
+        if (cfg.popup === 'fullscreen') {
+          document.getElementById('bannerPopup').classList.remove('show');
+          document.getElementById('fsCat').textContent = `${cat.icon} ${cat.name}`;
+          document.getElementById('fsTitle').textContent = task.title;
+          document.getElementById('fsTime').textContent = timeLabel;
+          document.getElementById('fsSnooze').textContent = snoozeLabel;
+          const popup = document.getElementById('fsPopup');
+          const card = document.getElementById('fsCard');
+          popup.classList.add('show');
+          card.classList.remove('shake');
+          void card.offsetWidth;
+          card.classList.add('shake');
+        } else {
+          document.getElementById('fsPopup').classList.remove('show');
+          document.getElementById('bannerCat').textContent = `${cat.icon} ${cat.name}`;
+          document.getElementById('bannerTitle').textContent = task.title;
+          document.getElementById('bannerTime').textContent = timeLabel;
+          document.getElementById('bannerSnooze').textContent = snoozeLabel;
+          const banner = document.getElementById('bannerPopup');
+          banner.classList.add('show');
+          banner.classList.remove('shake');
+          void banner.offsetWidth;
+          banner.classList.add('shake');
+        }
+      }
+
+      function closePopups() {
+        stopVibration();
+        document.getElementById('bannerPopup').classList.remove('show');
+        document.getElementById('fsPopup').classList.remove('show');
+        activePopupTaskId = null;
+      }
+
+      function snoozeActiveTask() {
+        if (!activePopupTaskId) return closePopups();
+        const task = tasks.find(t => t.id === activePopupTaskId);
+        if (task) {
+          const mins = getEffectiveNotify(task).snooze;
+          const next = new Date(Date.now() + mins * 60000);
+          task.date = fmtDate(next);
+          task.time = fmtTime(next);
+          task.notified = false;
+          saveTasks();
+          render();
+          showToast(`Отложено на ${mins} мин`);
+        }
+        closePopups();
+      }
+
+      function completeActiveTask() {
+        if (!activePopupTaskId) return closePopups();
+        const task = tasks.find(t => t.id === activePopupTaskId);
+        if (task) {
+          task.done = true;
+          saveTasks();
+          render();
+          showToast('Задача выполнена ✓');
+        }
+        closePopups();
+      }
+
+      // Check due tasks every 5 seconds
+      setInterval(() => {
+        const now = Date.now();
+        for (const task of tasks) {
+          if (!task.done && !task.notified) {
+            const due = getTaskDateObj(task).getTime();
+            if (due <= now && now - due < 120000) {
+              task.notified = true;
+              saveTasks();
+              triggerNotification(task, false);
+              break;
+            }
+          }
+        }
+      }, 5000);
+
+      // ===== RENDERING =====
+      function renderHeader() {
+        const now = new Date();
+        document.getElementById('todayLabel').textContent = now.toLocaleDateString('ru-RU', {
+          weekday: 'short', day: 'numeric', month: 'long'
+        });
+
+        const vibeBtn = document.getElementById('btnVibeToggle');
+        vibeBtn.classList.toggle('active', vibeEnabled);
+        vibeBtn.textContent = vibeEnabled ? '📳' : '🔕';
+
+        const keyBadge = document.getElementById('aiKeyBadge');
+        if (apiKey) {
+          keyBadge.textContent = '✓ ИИ подключён';
+          keyBadge.style.color = '#10B981';
+        } else {
+          keyBadge.textContent = '⚙ Добавить ключ ИИ';
+          keyBadge.style.color = '#FF6B6B';
+        }
+      }
+
+      function renderCategories() {
+        const strip = document.getElementById('catStrip');
+        let html = `<button class="cat-pill ${activeCategory === 'all' ? 'active' : ''}" data-cat="all">Все</button>`;
+        for (const c of categories) {
+          const active = activeCategory === c.id ? 'active' : '';
+          html += `
+            <button class="cat-pill ${active}" data-cat="${c.id}">
+              <span class="cat-dot" style="background:${c.color}"></span>
+              <span>${escapeHtml(c.icon)} ${escapeHtml(c.name)}</span>
+            </button>
+          `;
+        }
+        html += `<button class="cat-pill cat-add" id="btnOpenCatModal">＋ Категория</button>`;
+        strip.innerHTML = html;
+
+        strip.querySelectorAll('[data-cat]').forEach(btn => {
+          btn.onclick = () => {
+            hapticTap();
+            activeCategory = btn.dataset.cat;
+            render();
+          };
+        });
+        document.getElementById('btnOpenCatModal').onclick = () => {
+          hapticTap();
+          openCatModal();
+        };
+      }
+
+      function renderStatusFilters() {
+        const scoped = activeCategory === 'all' ? tasks : tasks.filter(t => t.categoryId === activeCategory);
+        const counts = {
+          all: scoped.length,
+          active: scoped.filter(t => !t.done).length,
+          overdue: scoped.filter(t => isOverdue(t)).length,
+          done: scoped.filter(t => t.done).length
+        };
+
+        const defs = [
+          { id: 'all', label: 'Все' },
+          { id: 'active', label: 'Активные' },
+          { id: 'overdue', label: 'Просроченные' },
+          { id: 'done', label: 'Выполненные' }
+        ];
+
+        const row = document.getElementById('statusRow');
+        row.innerHTML = defs.map(d => `
+          <button class="status-pill ${activeStatus === d.id ? 'active' : ''}" data-status="${d.id}">
+            ${d.label} <span class="status-count">${counts[d.id]}</span>
+          </button>
+        `).join('');
+
+        row.querySelectorAll('[data-status]').forEach(btn => {
+          btn.onclick = () => {
+            hapticTap();
+            activeStatus = btn.dataset.status;
+            render();
+          };
+        });
+
+        const hasFilters = activeCategory !== 'all' || activeStatus !== 'all' || searchQuery.trim() !== '';
+        document.getElementById('btnResetFilters').style.display = hasFilters ? 'inline-block' : 'none';
+        document.getElementById('btnClearDone').style.display = tasks.some(t => t.done) ? 'inline-block' : 'none';
+      }
+
+      function renderTasks() {
+        const listEl = document.getElementById('taskList');
+        let list = tasks.slice();
+
+        if (activeCategory !== 'all') {
+          list = list.filter(t => t.categoryId === activeCategory);
+        }
+        if (activeStatus === 'active') list = list.filter(t => !t.done);
+        if (activeStatus === 'overdue') list = list.filter(t => isOverdue(t));
+        if (activeStatus === 'done') list = list.filter(t => t.done);
+
+        const q = searchQuery.trim().toLowerCase();
+        if (q) {
+          list = list.filter(t => {
+            const cat = getCategory(t.categoryId);
+            const subHit = (t.subtasks || []).some(s => s.text.toLowerCase().includes(q));
+            return t.title.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q) || subHit;
+          });
+        }
+
+        if (sortBy === 'time') {
+          list.sort((a, b) => {
+            if (a.done !== b.done) return a.done ? 1 : -1;
+            return getTaskDateObj(a) - getTaskDateObj(b);
+          });
+        } else if (sortBy === 'newest') {
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        } else if (sortBy === 'category') {
+          list.sort((a, b) => getCategory(a.categoryId).name.localeCompare(getCategory(b.categoryId).name, 'ru'));
+        }
+
+        if (!list.length) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div style="font-size:34px;">⚡</div>
+              <h3>Задач пока нет</h3>
+              <div>Нажмите «＋ Задача» или напишите фразу в умную строку ИИ сверху.</div>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = list.map(task => {
+          const cat = getCategory(task.categoryId);
+          const overdue = isOverdue(task);
+          const cfg = getEffectiveNotify(task);
+          const soundName = (SOUNDS.find(s => s.id === cfg.sound) || SOUNDS[0]).name;
+          const subHtml = (task.subtasks && task.subtasks.length) ? `
+            <div class="subtasks">
+              ${task.subtasks.map(st => `
+                <label class="subtask-item ${st.done ? 'done' : ''}">
+                  <input type="checkbox" data-sub-task="${task.id}" data-sub-id="${st.id}" ${st.done ? 'checked' : ''} />
+                  <span>${escapeHtml(st.text)}</span>
+                </label>
+              `).join('')}
+            </div>
+          ` : '';
+
+          return `
+            <article class="task-card ${task.done ? 'done' : ''} ${overdue ? 'overdue' : ''}" style="border-left-color:${cat.color}">
+              <div class="task-top">
+                <button class="check-btn" data-toggle="${task.id}" aria-label="Выполнить">${task.done ? '✓' : ''}</button>
+                <div class="task-main">
+                  <div class="task-title">${escapeHtml(task.title)}</div>
+                  <div class="task-meta">
+                    <span class="badge ${overdue ? 'overdue' : ''}">🕒 ${formatDisplayDate(task.date, task.time)}</span>
+                    <span class="badge">${escapeHtml(cat.icon)} ${escapeHtml(cat.name)}</span>
+                    <span class="badge" title="Звук и окно">${cfg.popup === 'fullscreen' ? '📱' : '🔔'} ${soundName}</span>
+                  </div>
+                </div>
+                <div class="task-actions">
+                  <button class="mini-btn" data-test="${task.id}" title="Тест уведомления">🔔</button>
+                  <button class="mini-btn" data-split="${task.id}" title="Разбить на шаги (ИИ)">✨</button>
+                  <button class="mini-btn" data-edit="${task.id}" title="Редактировать">✏️</button>
+                  <button class="mini-btn danger" data-del="${task.id}" title="Удалить">🗑</button>
+                </div>
+              </div>
+              ${subHtml}
+            </article>
+          `;
+        }).join('');
+
+        // Bind card events
+        listEl.querySelectorAll('[data-toggle]').forEach(b => {
+          b.onclick = () => {
+            hapticTap();
+            const t = tasks.find(x => x.id === b.dataset.toggle);
+            if (t) {
+              t.done = !t.done;
+              saveTasks();
+              render();
+            }
+          };
+        });
+
+        listEl.querySelectorAll('[data-test]').forEach(b => {
+          b.onclick = () => {
+            const t = tasks.find(x => x.id === b.dataset.test);
+            if (t) triggerNotification(t, true);
+          };
+        });
+
+        listEl.querySelectorAll('[data-split]').forEach(b => {
+          b.onclick = () => {
+            hapticTap();
+            const t = tasks.find(x => x.id === b.dataset.split);
+            if (t) aiSplitTask(t, b);
+          };
+        });
+
+        listEl.querySelectorAll('[data-edit]').forEach(b => {
+          b.onclick = () => {
+            hapticTap();
+            const t = tasks.find(x => x.id === b.dataset.edit);
+            if (t) openTaskModal(t);
+          };
+        });
+
+        listEl.querySelectorAll('[data-del]').forEach(b => {
+          b.onclick = () => {
+            hapticTap();
+            tasks = tasks.filter(x => x.id !== b.dataset.del);
+            saveTasks();
+            render();
+            showToast('Задача удалена');
+          };
+        });
+
+        listEl.querySelectorAll('[data-sub-task]').forEach(chk => {
+          chk.onchange = () => {
+            hapticTap();
+            const t = tasks.find(x => x.id === chk.dataset.subTask);
+            const st = t?.subtasks?.find(s => s.id === chk.dataset.subId);
+            if (st) {
+              st.done = chk.checked;
+              saveTasks();
+              render();
+            }
+          };
+        });
+      }
+
+      function render() {
+        renderHeader();
+        renderCategories();
+        renderStatusFilters();
+        renderTasks();
+      }
+
+      // ===== MODALS LOGIC =====
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.onclick = () => closeModal(btn.dataset.close);
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(bg => {
+        bg.onclick = (e) => { if (e.target === bg) bg.classList.remove('open'); };
+      });
+
+      function populateSelects() {
+        const soundOpts = SOUNDS.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        const vibeOpts = VIBES.map(v => `<option value="${v.id}">${v.name}</option>`).join('');
+        document.getElementById('taskSoundInput').innerHTML = soundOpts;
+        document.getElementById('catSoundInput').innerHTML = soundOpts;
+        document.getElementById('taskVibeInput').innerHTML = vibeOpts;
+        document.getElementById('catVibeInput').innerHTML = vibeOpts;
+      }
+
+      function setNotifyMode(isCustom) {
+        customNotifyMode = isCustom;
+        document.getElementById('modeCatBtn').classList.toggle('active', !isCustom);
+        document.getElementById('modeCustomBtn').classList.toggle('active', isCustom);
+        document.getElementById('customNotifyBox').style.display = isCustom ? 'block' : 'none';
+      }
+
+      function openTaskModal(task = null) {
+        document.getElementById('taskCatInput').innerHTML = categories
+          .map(c => `<option value="${c.id}">${escapeHtml(c.icon)} ${escapeHtml(c.name)}</option>`).join('');
+
+        if (task) {
+          document.getElementById('taskModalTitle').textContent = 'Редактировать задачу';
+          document.getElementById('taskId').value = task.id;
+          document.getElementById('taskTitleInput').value = task.title;
+          document.getElementById('taskDateInput').value = task.date;
+          document.getElementById('taskTimeInput').value = task.time;
+          document.getElementById('taskCatInput').value = task.categoryId;
+          setNotifyMode(Boolean(task.useCustom));
+          document.getElementById('taskSoundInput').value = task.sound || 'bell';
+          document.getElementById('taskVibeInput').value = task.vibe || 'short';
+          document.getElementById('taskPopupInput').value = task.popup || 'banner';
+          document.getElementById('taskSnoozeInput').value = String(task.snooze || 10);
+        } else {
+          const next = new Date(Date.now() + 30 * 60000);
+          document.getElementById('taskModalTitle').textContent = 'Новая задача';
+          document.getElementById('taskId').value = '';
+          document.getElementById('taskTitleInput').value = '';
+          document.getElementById('taskDateInput').value = fmtDate(next);
+          document.getElementById('taskTimeInput').value = fmtTime(next);
+          document.getElementById('taskCatInput').value = activeCategory !== 'all' ? activeCategory : categories[0].id;
+          setNotifyMode(false);
+          document.getElementById('taskSoundInput').value = 'bell';
+          document.getElementById('taskVibeInput').value = 'short';
+          document.getElementById('taskPopupInput').value = 'banner';
+          document.getElementById('taskSnoozeInput').value = '10';
+        }
+        openModal('taskModal');
+        setTimeout(() => document.getElementById('taskTitleInput').focus(), 60);
+      }
+
+      function openCatModal() {
+        renderCatManageList();
+        openModal('catModal');
+      }
+
+      function renderCatManageList() {
+        const box = document.getElementById('catManageList');
+        box.innerHTML = categories.map(c => `
+          <div class="cat-manage-row">
+            <span><span class="cat-dot" style="display:inline-block; background:${c.color}; margin-right:6px;"></span>${escapeHtml(c.icon)} <b>${escapeHtml(c.name)}</b></span>
+            ${categories.length > 1 ? `<button class="text-btn" data-del-cat="${c.id}">Удалить</button>` : '<span style="font-size:11px; color:#666;">Базовая</span>'}
+          </div>
+        `).join('');
+
+        box.querySelectorAll('[data-del-cat]').forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.dataset.delCat;
+            categories = categories.filter(c => c.id !== id);
+            if (activeCategory === id) activeCategory = 'all';
+            tasks.forEach(t => { if (t.categoryId === id) t.categoryId = categories[0].id; });
+            saveCategories();
+            saveTasks();
+            renderCatManageList();
+            render();
+            showToast('Категория удалена');
+          };
+        });
+      }
+
+      // ===== GEMINI AI INTEGRATION =====
+      async function callGemini(prompt, expectJson = false) {
+        if (!apiKey) {
+          showToast('Добавьте бесплатный Gemini API Key в настройках ⚙️');
+          openSettingsModal();
+          throw new Error('NO_API_KEY');
+        }
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const body = {
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.3,
+            ...(expectJson ? { responseMimeType: 'application/json' } : {})
+          }
+        };
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err?.error?.message || `Ошибка API (${res.status})`);
+        }
+
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!text) throw new Error('Пустой ответ от ИИ');
+        return expectJson ? JSON.parse(text.replace(/```json|```/g, '').trim()) : text.trim();
+      }
+
+      // 1. Smart Input
+      async function runSmartInput() {
+        const input = document.getElementById('smartInput');
+        const text = input.value.trim();
+        if (!text) return;
+        const btn = document.getElementById('btnSmartSend');
+        btn.disabled = true;
+        btn.textContent = '...';
+
+        try {
+          const now = new Date();
+          const catList = categories.map(c => `${c.id} (${c.name})`).join(', ');
+          const prompt = `Ты парсер задач для приложения ПУЛЬС.
+Текущие дата и время: ${fmtDate(now)} ${fmtTime(now)}.
+Доступные categoryId: ${catList}.
+Доступные sound: bell, pulse, soft, siren, crystal.
+Доступные vibe: short, double, pulse, long, sos, none.
+Доступные popup: banner, fullscreen.
+
+Разбери фразу пользователя на массив задач в JSON формате:
+{"tasks":[{"title":"...","date":"YYYY-MM-DD","time":"HH:MM","categoryId":"...","useCustom":true/false,"sound":"...","vibe":"...","popup":"..."}]}
+Если пользователь указал звук/сирену/вибрацию/срочность — поставь useCustom:true и подбери подходящие поля. Если время не указано — поставь ближайшее разумное.
+Фраза: "${text}"`;
+
+          const result = await callGemini(prompt, true);
+          const created = Array.isArray(result.tasks) ? result.tasks : [];
+          if (!created.length) {
+            showToast('Не удалось распознать задачу');
+          } else {
+            for (const item of created) {
+              tasks.unshift({
+                id: uid(),
+                title: item.title || text,
+                date: /^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date : fmtDate(now),
+                time: /^\d{2}:\d{2}$/.test(item.time) ? item.time : fmtTime(new Date(now.getTime() + 3600000)),
+                categoryId: categories.some(c => c.id === item.categoryId) ? item.categoryId : categories[0].id,
+                useCustom: Boolean(item.useCustom),
+                sound: SOUNDS.some(s => s.id === item.sound) ? item.sound : 'bell',
+                vibe: VIBES.some(v => v.id === item.vibe) ? item.vibe : 'short',
+                popup: item.popup === 'fullscreen' ? 'fullscreen' : 'banner',
+                snooze: 10,
+                done: false,
+                notified: false,
+                subtasks: [],
+                createdAt: Date.now()
+              });
+            }
+            saveTasks();
+            render();
+            input.value = '';
+            hapticTap();
+            showToast(`Добавлено задач: ${created.length} ✨`);
+          }
+        } catch (e) {
+          if (e.message !== 'NO_API_KEY') showToast(`Ошибка ИИ: ${e.message}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'ИИ +';
+        }
+      }
+
+      // 2. Split task into subtasks
+      async function aiSplitTask(task, btnEl) {
+        const orig = btnEl.textContent;
+        btnEl.textContent = '⏳';
+        btnEl.disabled = true;
+        try {
+          const prompt = `Разбей задачу "${task.title}" на 3-5 коротких, конкретных шагов (подзадач) на русском языке. Верни строго JSON: {"steps":["шаг 1","шаг 2"]}`;
+          const res = await callGemini(prompt, true);
+          const steps = Array.isArray(res.steps) ? res.steps : [];
+          if (steps.length) {
+            task.subtasks = (task.subtasks || []).concat(steps.map(s => ({ id: uid(), text: String(s), done: false })));
+            saveTasks();
+            render();
+            showToast(`Добавлено шагов: ${steps.length} ✨`);
+          }
+        } catch (e) {
+          if (e.message !== 'NO_API_KEY') showToast(`Ошибка ИИ: ${e.message}`);
+        } finally {
+          btnEl.textContent = orig;
+          btnEl.disabled = false;
+        }
+      }
+
+      // 3. AI Day Plan
+      async function runDayPlan() {
+        const box = document.getElementById('planContent');
+        box.textContent = 'Анализирую ваши задачи...';
+        try {
+          const active = tasks.filter(t => !t.done);
+          if (!active.length) {
+            box.textContent = 'У вас нет активных задач — отличный повод отдохнуть или добавить новые цели!';
+            return;
+          }
+          const now = new Date();
+          const summary = active.map(t => `- [${isOverdue(t) ? 'ПРОСРОЧЕНО' : 'АКТИВНО'}] ${t.date} ${t.time} | ${getCategory(t.categoryId).name} | ${t.title}`).join('\n');
+          const prompt = `Ты личный планировщик ПУЛЬС. Сейчас ${fmtDate(now)} ${fmtTime(now)}.
+Вот список активных задач пользователя:
+${summary}
+
+Составь краткий, чёткий и мотивирующий план дня на русском языке:
+1. Что горит и нужно сделать прямо сейчас
+2. Порядок выполнения остальных дел
+3. Короткий совет по фокусу (1 предложение).
+Пиши лаконично, без лишней воды.`;
+          const plan = await callGemini(prompt, false);
+          box.textContent = plan;
+        } catch (e) {
+          if (e.message !== 'NO_API_KEY') box.textContent = `Ошибка: ${e.message}`;
+        }
+      }
+
+      // 4. AI Chat with commands
+      function appendChatMsg(text, role) {
+        const box = document.getElementById('chatMessages');
+        const div = document.createElement('div');
+        div.className = `chat-msg ${role}`;
+        div.textContent = text;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      async function sendChatMessage(userText) {
+        if (!userText.trim()) return;
+        appendChatMsg(userText, 'user');
+        const btn = document.getElementById('btnChatSend');
+        btn.disabled = true;
+
+        try {
+          const now = new Date();
+          const tasksDump = tasks.map(t => ({
+            id: t.id, title: t.title, date: t.date, time: t.time,
+            categoryId: t.categoryId, done: t.done, overdue: isOverdue(t)
+          }));
+          const catList = categories.map(c => `${c.id} (${c.name})`).join(', ');
+
+          const prompt = `Ты ИИ-ассистент планировщика ПУЛЬС. Сейчас ${fmtDate(now)} ${fmtTime(now)}.
+Категории: ${catList}.
+Текущие задачи: ${JSON.stringify(tasksDump)}
+
+Пользователь написал: "${userText}"
+
+Верни строго JSON:
+{
+  "reply": "Короткий дружелюбный ответ на русском",
+  "actions": [
+    // Поддерживаемые команды (можно пустой массив):
+    // {"type":"add","title":"...","date":"YYYY-MM-DD","time":"HH:MM","categoryId":"..."}
+    // {"type":"reschedule","id":"...","date":"YYYY-MM-DD","time":"HH:MM"}
+    // {"type":"complete","id":"..."}
+    // {"type":"delete","id":"..."}
+  ]
+}`;
+          const res = await callGemini(prompt, true);
+          let changed = false;
+
+          if (Array.isArray(res.actions)) {
+            for (const act of res.actions) {
+              if (act.type === 'add' && act.title) {
+                tasks.unshift({
+                  id: uid(),
+                  title: act.title,
+                  date: /^\d{4}-\d{2}-\d{2}$/.test(act.date) ? act.date : fmtDate(now),
+                  time: /^\d{2}:\d{2}$/.test(act.time) ? act.time : '12:00',
+                  categoryId: categories.some(c => c.id === act.categoryId) ? act.categoryId : categories[0].id,
+                  useCustom: false, sound: 'bell', vibe: 'short', popup: 'banner', snooze: 10,
+                  done: false, notified: false, subtasks: [], createdAt: Date.now()
+                });
+                changed = true;
+              } else if (act.type === 'reschedule' && act.id) {
+                const t = tasks.find(x => x.id === act.id);
+                if (t) {
+                  if (/^\d{4}-\d{2}-\d{2}$/.test(act.date)) t.date = act.date;
+                  if (/^\d{2}:\d{2}$/.test(act.time)) t.time = act.time;
+                  t.notified = false;
+                  changed = true;
+                }
+              } else if (act.type === 'complete' && act.id) {
+                const t = tasks.find(x => x.id === act.id);
+                if (t) { t.done = true; changed = true; }
+              } else if (act.type === 'delete' && act.id) {
+                tasks = tasks.filter(x => x.id !== act.id);
+                changed = true;
+              }
+            }
+          }
+
+          if (changed) {
+            saveTasks();
+            render();
+            hapticTap();
+          }
+
+          appendChatMsg(res.reply || 'Готово!', 'ai');
+        } catch (e) {
+          if (e.message !== 'NO_API_KEY') appendChatMsg(`Ошибка: ${e.message}`, 'ai');
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      // ===== VOICE INPUT =====
+      function initVoice() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const btnMic = document.getElementById('btnMic');
+        if (!SpeechRecognition) {
+          btnMic.onclick = () => showToast('Голосовой ввод не поддерживается в этом браузере');
+          return;
+        }
+        const rec = new SpeechRecognition();
+        rec.lang = 'ru-RU';
+        rec.interimResults = false;
+        let listening = false;
+
+        rec.onstart = () => { listening = true; btnMic.classList.add('recording'); };
+        rec.onend = () => { listening = false; btnMic.classList.remove('recording'); };
+        rec.onerror = () => { listening = false; btnMic.classList.remove('recording'); showToast('Не удалось распознать голос'); };
+        rec.onresult = (e) => {
+          const transcript = e.results?.[0]?.[0]?.transcript || '';
+          if (transcript) {
+            document.getElementById('smartInput').value = transcript;
+            runSmartInput();
+          }
+        };
+
+        btnMic.onclick = () => {
+          hapticTap();
+          if (listening) rec.stop();
+          else rec.start();
+        };
+      }
+
+      // ===== SETTINGS & BACKUP =====
+      function updateNotifStatus() {
+        const el = document.getElementById('notifStatusText');
+        if (!('Notification' in window)) {
+          el.textContent = 'Не поддерживаются в этом браузере';
+        } else if (Notification.permission === 'granted') {
+          el.textContent = '✓ Разрешены';
+          el.style.color = '#10B981';
+        } else if (Notification.permission === 'denied') {
+          el.textContent = '✕ Заблокированы в настройках браузера';
+          el.style.color = '#FF6B6B';
+        } else {
+          el.textContent = 'Ожидают разрешения';
+        }
+      }
+
+      function openSettingsModal() {
+        document.getElementById('apiKeyInput').value = apiKey;
+        updateNotifStatus();
+        openModal('settingsModal');
+      }
+
+      // ===== EVENT BINDINGS =====
+      populateSelects();
+      initVoice();
+
+      document.getElementById('btnNewTask').onclick = () => { hapticTap(); openTaskModal(); };
+      document.getElementById('btnSettings').onclick = () => { hapticTap(); openSettingsModal(); };
+      document.getElementById('aiKeyBadge').onclick = () => { hapticTap(); openSettingsModal(); };
+
+      document.getElementById('btnVibeToggle').onclick = () => {
+        vibeEnabled = !vibeEnabled;
+        localStorage.setItem(STORAGE_KEYS.vibe, String(vibeEnabled));
+        if (vibeEnabled) hapticTap();
+        renderHeader();
+        showToast(vibeEnabled ? 'Виброотклик включён 📳' : 'Виброотклик выключен 🔕');
+      };
+
+      document.getElementById('btnSmartSend').onclick = runSmartInput;
+      document.getElementById('smartInput').onkeydown = (e) => { if (e.key === 'Enter') runSmartInput(); };
+
+      document.getElementById('btnDayPlan').onclick = () => {
+        hapticTap();
+        openModal('planModal');
+        runDayPlan();
+      };
+      document.getElementById('btnRefreshPlan').onclick = () => { hapticTap(); runDayPlan(); };
+
+      document.getElementById('btnAiChat').onclick = () => { hapticTap(); openModal('chatModal'); };
+      document.getElementById('chatForm').onsubmit = (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('chatInput');
+        const txt = inp.value.trim();
+        inp.value = '';
+        sendChatMessage(txt);
+      };
+      document.querySelectorAll('[data-chip]').forEach(chip => {
+        chip.onclick = () => sendChatMessage(chip.dataset.chip);
+      });
+
+      // Search & Sort
+      const searchInput = document.getElementById('searchInput');
+      const btnSearchClear = document.getElementById('btnSearchClear');
+      searchInput.oninput = () => {
+        searchQuery = searchInput.value;
+        btnSearchClear.classList.toggle('visible', Boolean(searchQuery));
+        renderStatusFilters();
+        renderTasks();
+      };
+      btnSearchClear.onclick = () => {
+        searchInput.value = '';
+        searchQuery = '';
+        btnSearchClear.classList.remove('visible');
+        renderStatusFilters();
+        renderTasks();
+      };
+      document.getElementById('sortSelect').onchange = (e) => {
+        sortBy = e.target.value;
+        renderTasks();
+      };
+      document.getElementById('btnResetFilters').onclick = () => {
+        activeCategory = 'all';
+        activeStatus = 'all';
+        searchQuery = '';
+        searchInput.value = '';
+        btnSearchClear.classList.remove('visible');
+        render();
+      };
+      document.getElementById('btnClearDone').onclick = () => {
+        hapticTap();
+        tasks = tasks.filter(t => !t.done);
+        saveTasks();
+        render();
+        showToast('Выполненные задачи очищены');
+      };
+
+      // Task form
+      document.getElementById('modeCatBtn').onclick = () => setNotifyMode(false);
+      document.getElementById('modeCustomBtn').onclick = () => setNotifyMode(true);
+      document.getElementById('btnTestTaskSound').onclick = () => playSound(document.getElementById('taskSoundInput').value);
+      document.getElementById('btnTestTaskVibe').onclick = () => playVibration(document.getElementById('taskVibeInput').value);
+      document.getElementById('btnTestCatSound').onclick = () => playSound(document.getElementById('catSoundInput').value);
+      document.getElementById('btnTestCatVibe').onclick = () => playVibration(document.getElementById('catVibeInput').value);
+
+      document.getElementById('taskForm').onsubmit = (e) => {
+        e.preventDefault();
+        hapticTap();
+        const id = document.getElementById('taskId').value;
+        const payload = {
+          title: document.getElementById('taskTitleInput').value.trim(),
+          date: document.getElementById('taskDateInput').value,
+          time: document.getElementById('taskTimeInput').value,
+          categoryId: document.getElementById('taskCatInput').value,
+          useCustom: customNotifyMode,
+          sound: document.getElementById('taskSoundInput').value,
+          vibe: document.getElementById('taskVibeInput').value,
+          popup: document.getElementById('taskPopupInput').value,
+          snooze: Number(document.getElementById('taskSnoozeInput').value)
+        };
+
+        if (id) {
+          const t = tasks.find(x => x.id === id);
+          if (t) {
+            Object.assign(t, payload, { notified: false });
+          }
+          showToast('Задача обновлена');
+        } else {
+          tasks.unshift({
+            id: uid(),
+            ...payload,
+            done: false,
+            notified: false,
+            subtasks: [],
+            createdAt: Date.now()
+          });
+          showToast('Задача добавлена ✓');
+        }
+        saveTasks();
+        closeModal('taskModal');
+        render();
+      };
+
+      // Category form
+      document.getElementById('catForm').onsubmit = (e) => {
+        e.preventDefault();
+        hapticTap();
+        categories.push({
+          id: 'cat_' + uid(),
+          name: document.getElementById('catNameInput').value.trim(),
+          icon: document.getElementById('catIconInput').value.trim() || '📌',
+          color: document.getElementById('catColorInput').value,
+          sound: document.getElementById('catSoundInput').value,
+          vibe: document.getElementById('catVibeInput').value,
+          popup: document.getElementById('catPopupInput').value
+        });
+        saveCategories();
+        document.getElementById('catNameInput').value = '';
+        renderCatManageList();
+        render();
+        showToast('Категория создана');
+      };
+
+      // Popups
+      document.getElementById('bannerClose').onclick = closePopups;
+      document.getElementById('fsDismiss').onclick = closePopups;
+      document.getElementById('bannerSnooze').onclick = snoozeActiveTask;
+      document.getElementById('fsSnooze').onclick = snoozeActiveTask;
+      document.getElementById('bannerDone').onclick = completeActiveTask;
+      document.getElementById('fsDone').onclick = completeActiveTask;
+
+      // Settings buttons
+      document.getElementById('btnToggleKey').onclick = () => {
+        const inp = document.getElementById('apiKeyInput');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      };
+      document.getElementById('btnSaveKey').onclick = () => {
+        apiKey = document.getElementById('apiKeyInput').value.trim();
+        localStorage.setItem(STORAGE_KEYS.apiKey, apiKey);
+        renderHeader();
+        closeModal('settingsModal');
+        showToast(apiKey ? 'Ключ Gemini сохранён ✓' : 'Ключ удалён');
+      };
+      document.getElementById('btnRequestNotif').onclick = async () => {
+        if (!('Notification' in window)) return showToast('Уведомления не поддерживаются');
+        await Notification.requestPermission();
+        updateNotifStatus();
+      };
+      document.getElementById('btnExportJson').onclick = () => {
+        const data = JSON.stringify({ tasks, categories, exportedAt: new Date().toISOString() }, null, 2);
+        const blob = new Blob([data], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `pulse-backup-${fmtDate(new Date())}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Резервная копия скачана');
+      };
+      document.getElementById('importJsonInput').onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (Array.isArray(parsed.categories) && parsed.categories.length) categories = parsed.categories;
+            if (Array.isArray(parsed.tasks)) tasks = parsed.tasks;
+            saveCategories();
+            saveTasks();
+            render();
+            closeModal('settingsModal');
+            showToast('Данные восстановлены ✓');
+          } catch {
+            showToast('Ошибка: некорректный JSON файл');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      };
+
+      // Initial render
+      render();
+    })();
+  </script>
+</body>
+</html>
